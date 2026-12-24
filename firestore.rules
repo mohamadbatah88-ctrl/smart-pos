@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ⚠️ غيّر الإيميل لإيميل المدير (نفس ADMIN_EMAIL في js/config.js)
-    function isAdmin() { return request.auth != null && request.auth.token.email == 'admin@example.com'; }
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'mezo123@gmail.com'; }
     function isStaff() { return isAdmin() || (request.auth != null &&
       exists(/databases/$(database)/documents/store/main/staff/$(request.auth.token.email))); }
     function mine() { return isStaff() && request.resource.data.email == request.auth.token.email; }
