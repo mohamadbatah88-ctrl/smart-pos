@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ⚠️ غيّر الإيميل لإيميل المدير (نفس ADMIN_EMAIL في js/config.js)
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'admin@example.com'; }
+    function isStaff() { return isAdmin() || (request.auth != null &&
+      exists(/databases/$(database)/documents/store/main/staff/$(request.auth.token.email))); }
+    function mine() { return isStaff() && request.resource.data.email == request.auth.token.email; }
+
+    match /store/main/{col}/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+      // الكاشير: يضيف عملياته باسمه فقط، ولا يعدّل ولا يحذف الفواتير
+      allow create: if col in ['sales','shifts','cash','custpay','expenses'] && mine();
+      allow update: if col == 'shifts' && mine() && resource.data.email == request.auth.token.email && resource.data.status == 'open';
+      // الكاشير يغيّر كمية المخزون فقط
+      allow update: if col == 'products' && isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']);
+    }
+  }
+}
